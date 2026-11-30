@@ -13,6 +13,7 @@ import pl.kurs.library.DatabaseCleaner;
 import pl.kurs.library.book.BookRequest;
 import tools.jackson.databind.ObjectMapper;
 
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
@@ -98,7 +99,7 @@ class AuthorControllerIT {
     }
 
     @Test
-    void shouldCreate() throws Exception {
+    void shouldCreateAuthorAndReturnedLocationHeder() throws Exception {
         // when
         AuthorRequest authorRequest = new AuthorRequest("Jan Brzechwa");
 
@@ -120,6 +121,10 @@ class AuthorControllerIT {
                 .andExpect(jsonPath("$.name").value("Jan Brzechwa"))
                 .andExpect(jsonPath("$.books").isArray())
                 .andExpect(jsonPath("$.books").isEmpty());
+
+        String location = result.getResponse().getHeader("Location");
+        assertThat(location).contains("/authors");
+        assertThat(location).endsWith("/authors/" + authorId);
     }
 
     @Test

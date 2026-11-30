@@ -83,9 +83,11 @@ class LoanControllerIT {
                 .andExpect(header().exists("Location"))
                 .andExpect(jsonPath("$.id").exists())
                 .andReturn();
+        Long loanId = objectMapper.readTree(result.getResponse().getContentAsString()).get("id").asLong();
 
         String location = result.getResponse().getHeader("Location");
         assertThat(location).contains("/loans");
+        assertThat(location).endsWith("/loans/" + loanId);
 
     }
 

@@ -131,8 +131,11 @@ class BookControllerIT {
                 .andExpect(jsonPath("$.title").value("Potop"))
                 .andReturn();
 
+        long bookId = objectMapper.readTree(result.getResponse().getContentAsString()).get("id").asLong();
+
         String location = result.getResponse().getHeader("Location");
         assertThat(location).contains("/books/");
+        assertThat(location).endsWith("/books/" + bookId);
     }
 
     @Test
