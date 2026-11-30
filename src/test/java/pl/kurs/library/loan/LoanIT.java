@@ -1,4 +1,4 @@
-package pl.kurs.library;
+package pl.kurs.library.loan;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -9,11 +9,10 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import pl.kurs.library.DatabaseCleaner.DatabaseCleaner;
 import pl.kurs.library.author.AuthorRequest;
 import pl.kurs.library.book.BookRepository;
 import pl.kurs.library.book.BookRequest;
-import pl.kurs.library.loan.LoanRepository;
-import pl.kurs.library.loan.LoanRequest;
 import tools.jackson.databind.ObjectMapper;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;

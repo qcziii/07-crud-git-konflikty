@@ -1,4 +1,4 @@
-package pl.kurs.library;
+package pl.kurs.library.DatabaseCleaner;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;

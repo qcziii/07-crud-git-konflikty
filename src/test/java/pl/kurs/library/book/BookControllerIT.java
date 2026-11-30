@@ -9,7 +9,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import pl.kurs.library.DatabaseCleaner;
+import pl.kurs.library.DatabaseCleaner.DatabaseCleaner;
 import pl.kurs.library.author.AuthorRequest;
 import tools.jackson.databind.ObjectMapper;
 
@@ -210,6 +210,19 @@ class BookControllerIT {
         mockMvc.perform(delete("/books/{id}", 999L))
                 .andDo(print())
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldReturn400_whenJsonIsInvalid() throws Exception {
+        // given
+        String invalidJson = "{ \"title\": \"Potop\", \"isbn\": ";
+        // when then
+        mockMvc.perform(post("/books")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(invalidJson))
+                .andDo(print())
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").exists());
     }
 
     private Long createBook(String title, String isbn, int copies, Long authorId) throws Exception {

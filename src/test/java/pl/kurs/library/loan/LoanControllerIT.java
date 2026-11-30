@@ -9,7 +9,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import pl.kurs.library.DatabaseCleaner;
+import pl.kurs.library.DatabaseCleaner.DatabaseCleaner;
 import pl.kurs.library.author.AuthorRequest;
 import pl.kurs.library.book.BookRequest;
 import tools.jackson.databind.ObjectMapper;
@@ -188,15 +188,14 @@ class LoanControllerIT {
     }
 
     @Test
-    void shouldReturn500AndNotExposeDetails_whenUnexpectedError() throws Exception {
+    void shouldReturn404_AndNotExposeDetailsWhenPathDoesNotExist() throws Exception {
         // given when then
-        mockMvc.perform(get("/loans/r"))
+        mockMvc.perform(get("/path"))
                 .andDo(print())
-                .andExpect(status().isInternalServerError())
+                .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error").exists())
-                .andExpect(jsonPath("$.error").value("Internal server error"))
+                .andExpect(jsonPath("$.error").value("Not found resource"))
                 .andExpect(jsonPath("$.trace").doesNotExist());
-
     }
 
     private Long createBook(String title, String isbn, int copies, Long authorId) throws Exception {
