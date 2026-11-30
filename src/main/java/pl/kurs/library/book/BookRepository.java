@@ -9,6 +9,7 @@ public interface BookRepository extends JpaRepository<Book, Long> {
 
     boolean existsByIsbn(String isbn);
 
+
     @Override
     @Query(value = """
                     SELECT b from Book b

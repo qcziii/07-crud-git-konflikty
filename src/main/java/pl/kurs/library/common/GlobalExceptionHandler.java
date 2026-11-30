@@ -4,34 +4,49 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import pl.kurs.library.author.AuthorDoesNotExistException;
+import pl.kurs.library.author.AuthorRequestNotMatchException;
+import pl.kurs.library.book.BookHasLoansException;
 import pl.kurs.library.book.BookNotFoundException;
+import pl.kurs.library.book.BookRequestNotMatchException;
 import pl.kurs.library.book.DuplicateIsbnException;
 import pl.kurs.library.loan.LoanLimitExceededException;
 import pl.kurs.library.loan.LoanNotFoundException;
+import pl.kurs.library.loan.LoanRequestNotMatchException;
 import pl.kurs.library.loan.NoAvailableCopiesException;
 
 import java.time.LocalDateTime;
 import java.util.Map;
 
+import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.CONFLICT;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(Exception.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public Map<String, String> handle(Exception e) {
-        return Map.of("error", "wystąpił nieoczekiwany błąd");
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+
+    public ResponseEntity<ErrorMessage> methodArgumentNotValidException(RuntimeException e, HttpServletRequest request) {
+        return error(BAD_REQUEST, e.getMessage(), request);
+    }
+
+    @ExceptionHandler({AuthorRequestNotMatchException.class,
+            LoanRequestNotMatchException.class,
+            BookRequestNotMatchException.class})
+
+    public ResponseEntity<ErrorMessage> badRequest(RuntimeException e, HttpServletRequest request) {
+        return error(BAD_REQUEST, e.getMessage(), request);
     }
 
     @ExceptionHandler({DuplicateIsbnException.class,
             NoAvailableCopiesException.class,
-            LoanLimitExceededException.class})
+            LoanLimitExceededException.class,
+            BookHasLoansException.class})
 
     public ResponseEntity<ErrorMessage> conflict(RuntimeException e, HttpServletRequest request) {
         return error(CONFLICT, e.getMessage(), request);

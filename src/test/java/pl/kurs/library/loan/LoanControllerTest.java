@@ -7,6 +7,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
+import pl.kurs.library.book.BookRequest;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.LocalDate;
@@ -122,6 +123,42 @@ class LoanControllerTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value(409));
+    }
+
+    @Test
+    void shouldNotBorrowWhenLimitIsExceeded() throws Exception {
+        //given
+        LoanRequest request = new LoanRequest(4L, "aaa@gmail.com");
+
+        BookRequest book = new BookRequest("Witcher", "123123", 5, 1L);
+
+        postman.perform(post("/books")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(book)))
+                .andExpect(status().isCreated());
+
+        for (int i = 0; i < 3; i++) {
+            postman.perform(post("/loans")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isCreated());
+        }
+
+        //when +
+        postman.perform(post("/loans")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value(409));
+        // then
+        postman.perform(get("/loans")
+                        .param("readerEmail", "aaa@gmail.com"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(3));
+
+        postman.perform(get("/books/4"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.availableCopies").value(2));
     }
 
     @Test

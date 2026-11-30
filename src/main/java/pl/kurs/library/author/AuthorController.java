@@ -35,8 +35,8 @@ public class AuthorController {
     }
 
     @PostMapping
-    public ResponseEntity<AuthorResponse> create(@Valid @RequestBody AuthorRequest request) {
-        AuthorResponse response = AuthorResponse.from(authorService.create(request));
+    public ResponseEntity<AuthorShortResponse> create(@Valid @RequestBody AuthorRequest request) {
+        AuthorShortResponse response = AuthorShortResponse.from(authorService.create(request));
         URI uri = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}")
                 .buildAndExpand(response.id())

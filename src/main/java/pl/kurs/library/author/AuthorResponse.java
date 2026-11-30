@@ -1,13 +1,14 @@
 package pl.kurs.library.author;
 
 import pl.kurs.library.book.BookResponse;
+import pl.kurs.library.book.BookShortResponse;
 
 import java.util.List;
 
 public record AuthorResponse(
         Long id,
         String name,
-        List<BookResponse> books
+        List<BookShortResponse> books
 
 ) {
     public static AuthorResponse from(Author author) {
@@ -16,7 +17,7 @@ public record AuthorResponse(
                 author.getName(),
                 author.getBooks()
                         .stream()
-                        .map(BookResponse::from)
+                        .map(BookShortResponse::from)
                         .toList()
         );
     }
