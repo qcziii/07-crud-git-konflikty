@@ -11,9 +11,15 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import pl.kurs.library.DatabaseCleaner.DatabaseCleaner;
 import pl.kurs.library.author.AuthorRequest;
+import pl.kurs.library.book.Book;
 import pl.kurs.library.book.BookRepository;
 import pl.kurs.library.book.BookRequest;
 import tools.jackson.databind.ObjectMapper;
+
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -24,8 +30,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-
-
 public class LoanIT {
 
     private static final int MAX_LOANS_PER_READER = 3;
@@ -79,9 +83,59 @@ public class LoanIT {
 
         assertThat(copiesAfter).isEqualTo(copiesBefore);
         assertThat(loansAfter).isEqualTo(loansBefore);
-
-
     }
+
+    @Test
+    void shouldPreventBorrowingLastCopyWhenTwoUsersTryAtTheSameTime() throws Exception {
+        // given
+        Long authorId = createAuthor("Stanislaw Lem");
+        Long bookId = createBook("Solaris", "978-83-08-04907-1", 1, authorId);
+
+        LoanRequest request1 = new LoanRequest(bookId, "stasio1@o2.pl");
+        LoanRequest request2 = new LoanRequest(bookId, "stasio2@o2.pl");
+
+        CountDownLatch startLatch = new CountDownLatch(1);
+        CountDownLatch endLatch = new CountDownLatch(2);
+        ExecutorService executorService = Executors.newFixedThreadPool(2);
+
+        // when
+        executorService.submit(() -> {
+            try {
+                startLatch.await();
+                mockMvc.perform(post("/loans")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request1)));
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            } finally {
+                endLatch.countDown();
+            }
+        });
+
+        executorService.submit(() -> {
+            try {
+                startLatch.await();
+                mockMvc.perform(post("/loans")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request2)));
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            } finally {
+                endLatch.countDown();
+            }
+        });
+
+        startLatch.countDown();
+        endLatch.await(5, TimeUnit.SECONDS);
+        executorService.shutdownNow();
+
+        // then
+        Book bookAfter = bookRepository.findById(bookId).orElseThrow();
+
+        assertThat(bookAfter.getAvailableCopies()).isEqualTo(0);
+        assertThat(loanRepository.count()).isEqualTo(1);
+    }
+
 
     private Long createBook(String title, String isbn, int copies, Long authorId) throws Exception {
         BookRequest request = new BookRequest(title, isbn, copies, authorId);
@@ -104,4 +158,6 @@ public class LoanIT {
         return objectMapper.readTree(result.getResponse().getContentAsString())
                 .get("id").asLong();
     }
+
+
 }
