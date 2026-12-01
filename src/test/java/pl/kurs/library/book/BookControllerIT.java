@@ -225,6 +225,25 @@ class BookControllerIT {
                 .andExpect(jsonPath("$.error").exists());
     }
 
+    @Test
+    void shouldReturn409_whenDatabaseDetectedDuplicateIsbn() throws Exception {
+        // given
+        Long authorId = createAuthor("Henryk Sienkiewicz");
+        createBook("Potop", "978-83-08-04151-8", 2, authorId);
+
+        BookRequest duplicateRequest = new BookRequest("Ogniem i meczem", "978-83-08-04151-8", 1, authorId);
+
+        mockMvc.perform(post("/books")
+
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(duplicateRequest)))
+                .andDo(print())
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").exists());
+
+
+    }
+
     private Long createBook(String title, String isbn, int copies, Long authorId) throws Exception {
         BookRequest request = new BookRequest(title, isbn, copies, authorId);
         MvcResult result = mockMvc.perform(post("/books")
