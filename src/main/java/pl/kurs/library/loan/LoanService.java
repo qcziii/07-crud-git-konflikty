@@ -30,7 +30,7 @@ public class LoanService {
     }
 
     @Transactional
-    public Loan borrow(Long bookId, String readerEmail) throws LoanLimitExceededException {
+    public Loan borrow(Long bookId, String readerEmail) {
 
         Book book = bookRepository.findByIdForUpdate(bookId).orElseThrow(() -> new BookNotFoundException(bookId));
 

@@ -1,5 +1,6 @@
 package pl.kurs.library.book;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pl.kurs.library.author.Author;
@@ -38,7 +39,11 @@ public class BookService {
         Author author = authorService.findById(request.authorId())
                 .orElseThrow(() -> new AuthorNotFoundException(request.authorId()));
         Book book = new Book(request.title(), request.isbn(), request.availableCopies(), author);
-        return bookRepository.save(book);
+        try {
+            return bookRepository.saveAndFlush(book);
+        } catch (DataIntegrityViolationException e) {
+            throw new DuplicateIsbnException(request.isbn());
+        }
     }
 
     @Transactional
