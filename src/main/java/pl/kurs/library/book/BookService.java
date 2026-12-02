@@ -10,6 +10,7 @@ import pl.kurs.library.exception.BookNotFoundException;
 import pl.kurs.library.exception.DuplicateIsbnException;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 @Service
@@ -42,7 +43,11 @@ public class BookService {
         try {
             return bookRepository.saveAndFlush(book);
         } catch (DataIntegrityViolationException e) {
-            throw new DuplicateIsbnException(request.isbn());
+            String message = e.getMostSpecificCause().getMessage();
+            if (message != null && message.toLowerCase().contains("isbn")) {
+                throw new DuplicateIsbnException(request.isbn());
+            }
+            throw e;
         }
     }
 

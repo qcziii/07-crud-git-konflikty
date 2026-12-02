@@ -7,6 +7,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import pl.kurs.library.DatabaseCleaner.DatabaseCleaner;
@@ -14,6 +15,7 @@ import pl.kurs.library.author.AuthorRequest;
 import tools.jackson.databind.ObjectMapper;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.mockito.Mockito.doReturn;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -27,6 +29,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("test")
 class BookControllerIT {
 
+    @MockitoSpyBean
+    private BookRepository bookRepository;
     private final MockMvc mockMvc;
     private final ObjectMapper objectMapper;
     private final DatabaseCleaner databaseCleaner;
@@ -229,10 +233,18 @@ class BookControllerIT {
     void shouldReturn409_whenDatabaseDetectedDuplicateIsbn() throws Exception {
         // given
         Long authorId = createAuthor("Henryk Sienkiewicz");
-        createBook("Potop", "978-83-08-04151-8", 2, authorId);
+        BookRequest firstBook = new BookRequest("Potop", "978-83-08-04151-8", 2, authorId);
+
+        mockMvc.perform(post("/books")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(firstBook)))
+                .andDo(print())
+                .andExpect(status().isCreated());
+        // when
+        doReturn(false).when(bookRepository).existsByIsbn("978-83-08-04151-8");
 
         BookRequest duplicateRequest = new BookRequest("Ogniem i meczem", "978-83-08-04151-8", 1, authorId);
-
+        // then
         mockMvc.perform(post("/books")
 
                         .contentType(MediaType.APPLICATION_JSON)
@@ -240,8 +252,6 @@ class BookControllerIT {
                 .andDo(print())
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.error").exists());
-
-
     }
 
     private Long createBook(String title, String isbn, int copies, Long authorId) throws Exception {
