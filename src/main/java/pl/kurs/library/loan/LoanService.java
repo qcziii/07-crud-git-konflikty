@@ -8,6 +8,9 @@ import pl.kurs.library.exception.BookAvailableException;
 import pl.kurs.library.exception.BookNotFoundException;
 import pl.kurs.library.exception.LoanLimitExceededException;
 import pl.kurs.library.exception.LoanNotFoundException;
+import pl.kurs.library.exception.ReaderNotFoundException;
+import pl.kurs.library.reader.Reader;
+import pl.kurs.library.reader.ReaderRepository;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -19,10 +22,12 @@ public class LoanService {
 
     private final LoanRepository loanRepository;
     private final BookRepository bookRepository;
+    private final ReaderRepository readerRepository;
 
-    public LoanService(LoanRepository loanRepository, BookRepository bookRepository) {
+    public LoanService(LoanRepository loanRepository, BookRepository bookRepository, ReaderRepository readerRepository) {
         this.loanRepository = loanRepository;
         this.bookRepository = bookRepository;
+        this.readerRepository = readerRepository;
     }
 
     public List<Loan> findByReader(String readerEmail) {
@@ -32,15 +37,17 @@ public class LoanService {
     @Transactional
     public Loan borrow(Long bookId, String readerEmail) {
 
+        readerRepository.findByEmailForUpdate(readerEmail).orElseThrow(() -> new ReaderNotFoundException(readerEmail));
+        if (loanRepository.countByReaderEmail(readerEmail) >= MAX_LOANS_PER_READER) {
+            throw new LoanLimitExceededException(readerEmail, MAX_LOANS_PER_READER);
+        }
+
         Book book = bookRepository.findByIdForUpdate(bookId).orElseThrow(() -> new BookNotFoundException(bookId));
 
         if (book.getAvailableCopies() == 0) {
             throw new BookAvailableException(bookId);
         }
 
-        if (loanRepository.countByReaderEmail(readerEmail) >= MAX_LOANS_PER_READER) {
-            throw new LoanLimitExceededException(readerEmail, MAX_LOANS_PER_READER);
-        }
 
         book.setAvailableCopies(book.getAvailableCopies() - 1);
         return loanRepository.save(new Loan(book, readerEmail, LocalDate.now()));

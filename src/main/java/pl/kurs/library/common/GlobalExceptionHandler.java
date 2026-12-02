@@ -16,6 +16,7 @@ import pl.kurs.library.exception.BookNotFoundException;
 import pl.kurs.library.exception.DuplicateIsbnException;
 import pl.kurs.library.exception.LoanLimitExceededException;
 import pl.kurs.library.exception.LoanNotFoundException;
+import pl.kurs.library.exception.ReaderNotFoundException;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -83,6 +84,11 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(LoanNotFoundException.class)
     public ResponseEntity<Map<String, String>> handleLoanNotFound(LoanNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", ex.getMessage()));
+    }
+
+    @ExceptionHandler(ReaderNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleReaderNotFound(ReaderNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", ex.getMessage()));
     }
 }

@@ -12,6 +12,8 @@ import org.springframework.test.web.servlet.MvcResult;
 import pl.kurs.library.DatabaseCleaner.DatabaseCleaner;
 import pl.kurs.library.author.AuthorRequest;
 import pl.kurs.library.book.BookRequest;
+import pl.kurs.library.reader.Reader;
+import pl.kurs.library.reader.ReaderRepository;
 import tools.jackson.databind.ObjectMapper;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
@@ -31,12 +33,14 @@ class LoanControllerIT {
     private final MockMvc mockMvc;
     private final ObjectMapper objectMapper;
     private final DatabaseCleaner databaseCleaner;
+    private final ReaderRepository readerRepository;
 
     @Autowired
-    LoanControllerIT(MockMvc mockMvc, ObjectMapper objectMapper, DatabaseCleaner databaseCleaner) {
+    LoanControllerIT(MockMvc mockMvc, ObjectMapper objectMapper, DatabaseCleaner databaseCleaner, ReaderRepository readerRepository) {
         this.mockMvc = mockMvc;
         this.objectMapper = objectMapper;
         this.databaseCleaner = databaseCleaner;
+        this.readerRepository = readerRepository;
     }
 
     @BeforeEach
@@ -50,6 +54,7 @@ class LoanControllerIT {
         String readerEmail = "misio@o2.pl";
         Long authorId = createAuthor("Henryk Sienkiewicz");
         Long bookId = createBook("Potop", "978-83-08-04151-8", 2, authorId);
+        readerRepository.save(new Reader(null, "misio@o2.pl"));
 
         LoanRequest loanRequest = new LoanRequest(bookId, readerEmail);
 
@@ -74,6 +79,7 @@ class LoanControllerIT {
         Long authorId = createAuthor("Henryk Sienkiewicz");
         Long bookId = createBook("Potop", "978-83-08-04151-8", 2, authorId);
         LoanRequest loanRequest = new LoanRequest(bookId, "misio@o2.pl");
+        readerRepository.save(new Reader(null, "misio@o2.pl"));
 
         MvcResult result = mockMvc.perform(post("/loans")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -109,6 +115,7 @@ class LoanControllerIT {
         Long authorId = createAuthor("Henryk Sienkiewicz");
         Long bookId = createBook("Potop", "978-83-08-04151-8", 0, authorId);
         LoanRequest loanRequest = new LoanRequest(bookId, "misio@o2.pl");
+        readerRepository.save(new Reader(null, "misio@o2.pl"));
         mockMvc.perform(post("/loans")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
@@ -123,6 +130,7 @@ class LoanControllerIT {
         // given
         Long authorId = createAuthor("Henryk Sienkiewicz");
         Long bookId = createBook("Potop", "978-83-08-04151-8", 10, authorId);
+        readerRepository.save(new Reader(null, "misio@o2.pl"));
         LoanRequest loanRequest = new LoanRequest(bookId, "misio@o2.pl");
 
         for (int i = 0; i < 3; i++) {
@@ -160,6 +168,7 @@ class LoanControllerIT {
         // given
         Long authorId = createAuthor("Henryk Sienkiewicz");
         Long bookId = createBook("Potop", "978-83-08-04151-8", 1, authorId);
+        readerRepository.save(new Reader(null, "misio@o2.pl"));
         LoanRequest loanRequest = new LoanRequest(bookId, "misio@o2.pl");
 
         MvcResult loanResult = mockMvc.perform(post("/loans")
