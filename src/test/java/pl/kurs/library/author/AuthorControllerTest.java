@@ -83,6 +83,23 @@ class AuthorControllerTest {
     }
 
     @Test
+    void shouldNotSaveBecauseBadRequest() throws Exception {
+        //given
+        AuthorRequest authorRequest = new AuthorRequest(null);
+
+        //when + then
+        postman.perform(post("/authors")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(authorRequest))
+                )
+                .andDo(print())
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value(400))
+                .andExpect(jsonPath("$.message").value("name: must not be blank"));
+    }
+
+
+    @Test
     void shouldNotSaveAuthorDuplicateISBN() throws Exception {
         //given
         long id = 3;

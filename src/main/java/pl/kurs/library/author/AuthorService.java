@@ -24,7 +24,7 @@ public class AuthorService {
     public Author findById(Long id) {
         return authorRepository.findById(id)
                 .orElseThrow(() ->
-                        new AuthorDoesNotExistException("Author does not exist: " + id));
+                        new AuthorDoesNotExistException("Author with id " + id + " does not exist"));
     }
 
     @Transactional

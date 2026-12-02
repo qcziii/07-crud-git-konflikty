@@ -29,8 +29,7 @@ public class LoanService {
                 .toList();
     }
 
-    @Transactional(rollbackFor = LoanLimitExceededException.class,
-            isolation = Isolation.SERIALIZABLE)
+    @Transactional(isolation = Isolation.SERIALIZABLE)
     public LoanResponse borrow(Long bookId, String readerEmail) {
 
         Book book = bookService.findById(bookId);

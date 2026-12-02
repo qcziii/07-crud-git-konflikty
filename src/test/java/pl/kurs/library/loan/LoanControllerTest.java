@@ -1,5 +1,6 @@
 package pl.kurs.library.loan;
 
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -7,6 +8,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import pl.kurs.library.book.BookRequest;
 import tools.jackson.databind.ObjectMapper;
 
@@ -128,14 +130,18 @@ class LoanControllerTest {
     @Test
     void shouldNotBorrowWhenLimitIsExceeded() throws Exception {
         //given
-        LoanRequest request = new LoanRequest(4L, "aaa@gmail.com");
+
 
         BookRequest book = new BookRequest("Witcher", "123123", 5, 1L);
 
-        postman.perform(post("/books")
+
+        MvcResult result = postman.perform(post("/books")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(book)))
-                .andExpect(status().isCreated());
+                .andExpect(status().isCreated()).andReturn();
+
+        Number id = JsonPath.read(result.getResponse().getContentAsString(), "$.id");
+        LoanRequest request = new LoanRequest(id.longValue(), "aaa@gmail.com");
 
         for (int i = 0; i < 3; i++) {
             postman.perform(post("/loans")
@@ -159,6 +165,24 @@ class LoanControllerTest {
         postman.perform(get("/books/4"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.availableCopies").value(2));
+    }
+
+    @Test
+    void shouldNotSaveBecauseBadRequest() throws Exception {
+        //given
+        String readerEmail = "";
+
+        LoanRequest request = new LoanRequest(1L, readerEmail);
+
+        //when + then
+
+        postman.perform(post("/loans")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request))
+                )
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value(400))
+                .andExpect(jsonPath("$.message").value("readerEmail: must not be blank"));
     }
 
     @Test

@@ -2,25 +2,20 @@ package pl.kurs.library.common;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import pl.kurs.library.author.AuthorDoesNotExistException;
-import pl.kurs.library.author.AuthorRequestNotMatchException;
 import pl.kurs.library.book.BookHasLoansException;
 import pl.kurs.library.book.BookNotFoundException;
-import pl.kurs.library.book.BookRequestNotMatchException;
 import pl.kurs.library.book.DuplicateIsbnException;
 import pl.kurs.library.loan.LoanLimitExceededException;
 import pl.kurs.library.loan.LoanNotFoundException;
-import pl.kurs.library.loan.LoanRequestNotMatchException;
 import pl.kurs.library.loan.NoAvailableCopiesException;
 
 import java.time.LocalDateTime;
-import java.util.Map;
+import java.util.stream.Collectors;
 
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.CONFLICT;
@@ -31,16 +26,12 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
 
-    public ResponseEntity<ErrorMessage> methodArgumentNotValidException(RuntimeException e, HttpServletRequest request) {
-        return error(BAD_REQUEST, e.getMessage(), request);
-    }
+    public ResponseEntity<ErrorMessage> methodArgumentNotValidException(MethodArgumentNotValidException e, HttpServletRequest request) {
+        String message = e.getBindingResult().getFieldErrors().stream()
+                .map(f -> f.getField() + ": " + f.getDefaultMessage())
+                .collect(Collectors.joining(", "));
 
-    @ExceptionHandler({AuthorRequestNotMatchException.class,
-            LoanRequestNotMatchException.class,
-            BookRequestNotMatchException.class})
-
-    public ResponseEntity<ErrorMessage> badRequest(RuntimeException e, HttpServletRequest request) {
-        return error(BAD_REQUEST, e.getMessage(), request);
+        return error(BAD_REQUEST, message, request);
     }
 
     @ExceptionHandler({DuplicateIsbnException.class,

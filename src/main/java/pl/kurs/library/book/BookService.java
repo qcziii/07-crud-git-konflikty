@@ -4,9 +4,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pl.kurs.library.author.Author;
 import pl.kurs.library.author.AuthorService;
-import pl.kurs.library.loan.Loan;
 import pl.kurs.library.loan.LoanRepository;
-import pl.kurs.library.loan.LoanService;
 
 import java.util.List;
 
@@ -57,9 +55,10 @@ public class BookService {
     public void delete(Long id) {
 
         Book book = findById(id);
-        if (loanRepository.countLoansByBook(id) > 0) {
-            throw new BookHasLoansException("Cannot delete active loans");
+        if (loanRepository.existsByBookId(id)) {
+            throw new BookHasLoansException("Cannot delete book " + id + ": it has active loans");
         }
+
         bookRepository.deleteById(book.getId());
     }
 }

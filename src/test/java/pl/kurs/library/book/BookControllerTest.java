@@ -7,8 +7,10 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
+import pl.kurs.library.loan.LoanRequest;
 import tools.jackson.databind.ObjectMapper;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -156,6 +158,47 @@ class BookControllerTest {
                 .andExpect(jsonPath("$[0].availableCopies").value(2))
                 .andExpect(jsonPath("$[0].authorSummary.id").value(1))
                 .andExpect(jsonPath("$[0].authorSummary.name").value("Stanisław Lem"));
+    }
+
+    @Test
+    void shouldNotSaveBecauseBadRequest() throws Exception {
+        //given
+        BookRequest request = new BookRequest("", "123123123", -1, 1L);
+
+        //when + then
+
+        postman.perform(post("/books")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request))
+                )
+                .andDo(print())
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value(400))
+                .andExpect(jsonPath("$.message").value(containsString("title: must not be blank")))
+                .andExpect(jsonPath("$.message").value(containsString("availableCopies: must be greater than or equal to 0")));
+    }
+
+    @Test
+    void shouldNotDeleteBookWhenItHasActiveLoans() throws Exception {
+
+        //when
+        LoanRequest loanRequest = new LoanRequest(1L, "testowyArek@gmail.com");
+
+        postman.perform(post("/loans")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(loanRequest)))
+                .andExpect(status().isCreated());
+
+        //whenž
+
+        postman.perform(delete("/books/1"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value(409))
+                .andExpect(jsonPath("$.message").value("Cannot delete book 1: it has active loans"));
+
+        //then
+        postman.perform(get("/books/1"))
+                .andExpect(status().isOk());
     }
 
     @Test

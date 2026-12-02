@@ -12,10 +12,5 @@ public interface LoanRepository extends JpaRepository<Loan, Long> {
 
     long countByReaderEmail(String readerEmail);
 
-    @Query(value = """
-        SELECT COUNT(l)
-        FROM Loan l
-        WHERE l.book.id = :bookId
-        """)
-    long countLoansByBook(@Param("bookId") Long bookId);
+    boolean existsByBookId(Long bookId);
 }
