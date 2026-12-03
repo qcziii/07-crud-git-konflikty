@@ -12,8 +12,6 @@ import org.springframework.test.web.servlet.MvcResult;
 import pl.kurs.library.DatabaseCleaner.DatabaseCleaner;
 import pl.kurs.library.author.AuthorRequest;
 import pl.kurs.library.book.BookRequest;
-import pl.kurs.library.reader.Reader;
-import pl.kurs.library.reader.ReaderRepository;
 import tools.jackson.databind.ObjectMapper;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
@@ -33,16 +31,15 @@ class LoanControllerIT {
     private final MockMvc mockMvc;
     private final ObjectMapper objectMapper;
     private final DatabaseCleaner databaseCleaner;
-    private final ReaderRepository readerRepository;
+
     @Autowired
     private LoanRepository loanRepository;
 
     @Autowired
-    LoanControllerIT(MockMvc mockMvc, ObjectMapper objectMapper, DatabaseCleaner databaseCleaner, ReaderRepository readerRepository) {
+    LoanControllerIT(MockMvc mockMvc, ObjectMapper objectMapper, DatabaseCleaner databaseCleaner) {
         this.mockMvc = mockMvc;
         this.objectMapper = objectMapper;
         this.databaseCleaner = databaseCleaner;
-        this.readerRepository = readerRepository;
     }
 
     @BeforeEach
@@ -211,8 +208,6 @@ class LoanControllerIT {
         Long bookId = createBook("Potop", "978-83-08-04151-8", 1, authorId);
         String email = "stasio@o2.pl";
 
-        assertThat(readerRepository.existsByEmail(email)).isFalse();
-
         // when
         mockMvc.perform(post("/loans")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -221,7 +216,6 @@ class LoanControllerIT {
                 .andExpect(status().isCreated());
 
         // then
-        assertThat(readerRepository.existsByEmail(email)).isTrue();
         assertThat(loanRepository.countByReaderEmail(email)).isEqualTo(1);
 
     }

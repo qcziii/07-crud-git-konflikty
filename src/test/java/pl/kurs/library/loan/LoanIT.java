@@ -14,8 +14,6 @@ import pl.kurs.library.author.AuthorRequest;
 import pl.kurs.library.book.Book;
 import pl.kurs.library.book.BookRepository;
 import pl.kurs.library.book.BookRequest;
-import pl.kurs.library.reader.Reader;
-import pl.kurs.library.reader.ReaderRepository;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.LocalDate;
@@ -46,16 +44,14 @@ public class LoanIT {
     private final DatabaseCleaner databaseCleaner;
     private final BookRepository bookRepository;
     private final LoanRepository loanRepository;
-    private final ReaderRepository readerRepository;
 
     @Autowired
-    public LoanIT(MockMvc mockMvc, ObjectMapper objectMapper, DatabaseCleaner databaseCleaner, BookRepository bookRepository, LoanRepository loanRepository, ReaderRepository readerRepository) {
+    public LoanIT(MockMvc mockMvc, ObjectMapper objectMapper, DatabaseCleaner databaseCleaner, BookRepository bookRepository, LoanRepository loanRepository ) {
         this.mockMvc = mockMvc;
         this.objectMapper = objectMapper;
         this.databaseCleaner = databaseCleaner;
         this.bookRepository = bookRepository;
         this.loanRepository = loanRepository;
-        this.readerRepository = readerRepository;
     }
 
     @BeforeEach
@@ -68,8 +64,6 @@ public class LoanIT {
         // given
         Long authorId = createAuthor("Henryk Sienkiewicz");
         Long bookId = createBook("Potop", "978-83-08-04151-8", 10, authorId);
-
-        readerRepository.save(new Reader(null, "misio@o2.pl"));
 
         LoanRequest loanRequest = new LoanRequest(bookId, "misio@o2.pl");
 
@@ -154,7 +148,6 @@ public class LoanIT {
         // given
         String readerEmail = "stasio1@o2.pl";
 
-        readerRepository.save(new Reader(null, readerEmail));
 
         Long authorId = createAuthor("Henryk Sienkiewicz");
         Long bookId1 = createBook("Potop", "978-83-08-04151-8", 10, authorId);
