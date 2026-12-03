@@ -1,0 +1,17 @@
+package pl.kurs.library.book;
+
+import pl.kurs.library.author.AuthorSummary;
+
+public record BookShortResponse(
+        Long id,
+        String title,
+        AuthorSummary author
+) {
+    public static BookShortResponse from(Book book) {
+        return new BookShortResponse(
+                book.getId(),
+                book.getTitle(),
+                AuthorSummary.from(book.getAuthor())
+        );
+    }
+}
