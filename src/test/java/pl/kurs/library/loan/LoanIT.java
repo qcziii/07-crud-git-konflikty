@@ -27,13 +27,12 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
-import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-//import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -104,12 +103,8 @@ public class LoanIT {
         Long authorId = createAuthor("Stanislaw Lem");
         Long bookId = createBook("Solaris", "978-83-08-04907-1", 1, authorId);
 
-        readerRepository.save(new Reader(null, "stasio1@o2.pl"));
-        readerRepository.save(new Reader(null, "stasio2@o2.pl"));
-
         LoanRequest request1 = new LoanRequest(bookId, "stasio1@o2.pl");
         LoanRequest request2 = new LoanRequest(bookId, "stasio2@o2.pl");
-
 
         CountDownLatch startLatch = new CountDownLatch(1);
         CountDownLatch endLatch = new CountDownLatch(2);
@@ -143,7 +138,7 @@ public class LoanIT {
         });
 
         startLatch.countDown();
-        endLatch.await(5, TimeUnit.SECONDS);
+        assertThat(endLatch.await(5, TimeUnit.SECONDS)).isTrue();
         executorService.shutdownNow();
 
         // then
@@ -210,7 +205,7 @@ public class LoanIT {
         });
 
         startLatch.countDown();
-        endLatch.await(5, TimeUnit.SECONDS);
+        assertThat(endLatch.await(5, TimeUnit.SECONDS)).isTrue();
         executorService.shutdownNow();
 
         // then
