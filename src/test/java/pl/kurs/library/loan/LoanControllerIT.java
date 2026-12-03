@@ -34,6 +34,8 @@ class LoanControllerIT {
     private final ObjectMapper objectMapper;
     private final DatabaseCleaner databaseCleaner;
     private final ReaderRepository readerRepository;
+    @Autowired
+    private LoanRepository loanRepository;
 
     @Autowired
     LoanControllerIT(MockMvc mockMvc, ObjectMapper objectMapper, DatabaseCleaner databaseCleaner, ReaderRepository readerRepository) {
@@ -54,7 +56,6 @@ class LoanControllerIT {
         String readerEmail = "misio@o2.pl";
         Long authorId = createAuthor("Henryk Sienkiewicz");
         Long bookId = createBook("Potop", "978-83-08-04151-8", 2, authorId);
-        readerRepository.save(new Reader(null, "misio@o2.pl"));
 
         LoanRequest loanRequest = new LoanRequest(bookId, readerEmail);
 
@@ -79,7 +80,6 @@ class LoanControllerIT {
         Long authorId = createAuthor("Henryk Sienkiewicz");
         Long bookId = createBook("Potop", "978-83-08-04151-8", 2, authorId);
         LoanRequest loanRequest = new LoanRequest(bookId, "misio@o2.pl");
-        readerRepository.save(new Reader(null, "misio@o2.pl"));
 
         MvcResult result = mockMvc.perform(post("/loans")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -115,7 +115,6 @@ class LoanControllerIT {
         Long authorId = createAuthor("Henryk Sienkiewicz");
         Long bookId = createBook("Potop", "978-83-08-04151-8", 0, authorId);
         LoanRequest loanRequest = new LoanRequest(bookId, "misio@o2.pl");
-        readerRepository.save(new Reader(null, "misio@o2.pl"));
         mockMvc.perform(post("/loans")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
@@ -130,7 +129,6 @@ class LoanControllerIT {
         // given
         Long authorId = createAuthor("Henryk Sienkiewicz");
         Long bookId = createBook("Potop", "978-83-08-04151-8", 10, authorId);
-        readerRepository.save(new Reader(null, "misio@o2.pl"));
         LoanRequest loanRequest = new LoanRequest(bookId, "misio@o2.pl");
 
         for (int i = 0; i < 3; i++) {
@@ -168,7 +166,6 @@ class LoanControllerIT {
         // given
         Long authorId = createAuthor("Henryk Sienkiewicz");
         Long bookId = createBook("Potop", "978-83-08-04151-8", 1, authorId);
-        readerRepository.save(new Reader(null, "misio@o2.pl"));
         LoanRequest loanRequest = new LoanRequest(bookId, "misio@o2.pl");
 
         MvcResult loanResult = mockMvc.perform(post("/loans")
@@ -205,6 +202,28 @@ class LoanControllerIT {
                 .andExpect(jsonPath("$.error").exists())
                 .andExpect(jsonPath("$.error").value("Not found resource"))
                 .andExpect(jsonPath("$.trace").doesNotExist());
+    }
+
+    @Test
+    void shouldCreateReaderWhenFirstBorrow() throws Exception {
+        // given
+        Long authorId = createAuthor("Henryk Sienkiewicz");
+        Long bookId = createBook("Potop", "978-83-08-04151-8", 1, authorId);
+        String email = "stasio@o2.pl";
+
+        assertThat(readerRepository.existsByEmail(email)).isFalse();
+
+        // when
+        mockMvc.perform(post("/loans")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new LoanRequest(bookId, email))))
+                .andDo(print())
+                .andExpect(status().isCreated());
+
+        // then
+        assertThat(readerRepository.existsByEmail(email)).isTrue();
+        assertThat(loanRepository.countByReaderEmail(email)).isEqualTo(1);
+
     }
 
     private Long createBook(String title, String isbn, int copies, Long authorId) throws Exception {

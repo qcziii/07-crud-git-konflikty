@@ -14,5 +14,7 @@ public interface ReaderRepository extends JpaRepository<Reader, Long> {
     @Query("SELECT r FROM Reader r WHERE r.email = :email")
     Optional<Reader> findByEmailForUpdate(@Param("email") String email);
 
+    boolean existsByEmail(String email);
+
 
 }

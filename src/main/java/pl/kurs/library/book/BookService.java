@@ -44,7 +44,7 @@ public class BookService {
             return bookRepository.saveAndFlush(book);
         } catch (DataIntegrityViolationException e) {
             String message = e.getMostSpecificCause().getMessage();
-            if (message != null && message.toLowerCase().contains("isbn")) {
+            if (message != null && message.toLowerCase(Locale.ROOT).contains("uk_book_isbn")) {
                 throw new DuplicateIsbnException(request.isbn());
             }
             throw e;
