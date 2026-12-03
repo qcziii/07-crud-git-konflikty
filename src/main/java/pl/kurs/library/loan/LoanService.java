@@ -42,14 +42,12 @@ public class LoanService {
     @Transactional
     public Loan borrow(Long bookId, String readerEmail) {
 
-        bookRepository.findByIdForUpdate(bookId).orElseThrow(() -> new BookNotFoundException(bookId));
+        Book book = bookRepository.findByIdForUpdate(bookId).orElseThrow(() -> new BookNotFoundException(bookId));
         readerService.ensureExists(readerEmail);
-        Reader reader = readerRepository.findByEmailForUpdate(readerEmail).orElseThrow(() -> new ReaderNotFoundException(readerEmail));
+        readerRepository.findByEmailForUpdate(readerEmail).orElseThrow(() -> new ReaderNotFoundException(readerEmail));
         if (loanRepository.countByReaderEmail(readerEmail) >= MAX_LOANS_PER_READER) {
             throw new LoanLimitExceededException(readerEmail, MAX_LOANS_PER_READER);
         }
-
-        Book book = bookRepository.findByIdForUpdate(bookId).orElseThrow(() -> new BookNotFoundException(bookId));
 
         if (book.getAvailableCopies() == 0) {
             throw new BookAvailableException(bookId);
