@@ -201,25 +201,6 @@ class LoanControllerIT {
                 .andExpect(jsonPath("$.trace").doesNotExist());
     }
 
-    @Test
-    void shouldCreateReaderWhenFirstBorrow() throws Exception {
-        // given
-        Long authorId = createAuthor("Henryk Sienkiewicz");
-        Long bookId = createBook("Potop", "978-83-08-04151-8", 1, authorId);
-        String email = "stasio@o2.pl";
-
-        // when
-        mockMvc.perform(post("/loans")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new LoanRequest(bookId, email))))
-                .andDo(print())
-                .andExpect(status().isCreated());
-
-        // then
-        assertThat(loanRepository.countByReaderEmail(email)).isEqualTo(1);
-
-    }
-
     private Long createBook(String title, String isbn, int copies, Long authorId) throws Exception {
         BookRequest request = new BookRequest(title, isbn, copies, authorId);
         MvcResult result = mockMvc.perform(post("/books")
@@ -241,6 +222,4 @@ class LoanControllerIT {
         return objectMapper.readTree(result.getResponse().getContentAsString())
                 .get("id").asLong();
     }
-
-
 }

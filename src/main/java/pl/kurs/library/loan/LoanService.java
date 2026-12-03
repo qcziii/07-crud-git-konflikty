@@ -16,10 +16,8 @@ import java.util.List;
 public class LoanService {
 
     private static final int MAX_LOANS_PER_READER = 3;
-
     private final LoanRepository loanRepository;
     private final BookRepository bookRepository;
-
 
     public LoanService(LoanRepository loanRepository, BookRepository bookRepository) {
         this.loanRepository = loanRepository;
@@ -52,7 +50,7 @@ public class LoanService {
     @Transactional
     public void giveBack(Long loanId) {
         Loan loan = loanRepository.findById(loanId).orElseThrow(() -> new LoanNotFoundException(loanId));
-        Book book = loan.getBook();
+        Book book = bookRepository.findByIdForUpdate(loan.getBook().getId()).orElseThrow();
         book.setAvailableCopies(book.getAvailableCopies() + 1);
         loanRepository.delete(loan);
     }
