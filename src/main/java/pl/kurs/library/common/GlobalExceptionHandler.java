@@ -25,7 +25,6 @@ import static org.springframework.http.HttpStatus.NOT_FOUND;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-
     public ResponseEntity<ErrorMessage> methodArgumentNotValidException(MethodArgumentNotValidException e, HttpServletRequest request) {
         String message = e.getBindingResult().getFieldErrors().stream()
                 .map(f -> f.getField() + ": " + f.getDefaultMessage())
@@ -38,7 +37,6 @@ public class GlobalExceptionHandler {
             NoAvailableCopiesException.class,
             LoanLimitExceededException.class,
             BookHasLoansException.class})
-
     public ResponseEntity<ErrorMessage> conflict(RuntimeException e, HttpServletRequest request) {
         return error(CONFLICT, e.getMessage(), request);
     }

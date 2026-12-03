@@ -181,7 +181,7 @@ class BookControllerTest {
     @Test
     void shouldNotDeleteBookWhenItHasActiveLoans() throws Exception {
 
-        //when
+        //given
         LoanRequest loanRequest = new LoanRequest(1L, "testowyArek@gmail.com");
 
         postman.perform(post("/loans")
@@ -189,7 +189,7 @@ class BookControllerTest {
                         .content(objectMapper.writeValueAsString(loanRequest)))
                 .andExpect(status().isCreated());
 
-        //whenž
+        //when
 
         postman.perform(delete("/books/1"))
                 .andExpect(status().isConflict())

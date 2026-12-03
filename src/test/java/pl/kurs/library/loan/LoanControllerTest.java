@@ -162,7 +162,7 @@ class LoanControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(3));
 
-        postman.perform(get("/books/4"))
+        postman.perform(get("/books/{id}", id))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.availableCopies").value(2));
     }
