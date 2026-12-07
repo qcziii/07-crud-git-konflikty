@@ -33,9 +33,6 @@ class LoanControllerIT {
     private final DatabaseCleaner databaseCleaner;
 
     @Autowired
-    private LoanRepository loanRepository;
-
-    @Autowired
     LoanControllerIT(MockMvc mockMvc, ObjectMapper objectMapper, DatabaseCleaner databaseCleaner) {
         this.mockMvc = mockMvc;
         this.objectMapper = objectMapper;

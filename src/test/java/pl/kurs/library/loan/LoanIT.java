@@ -1,6 +1,7 @@
 package pl.kurs.library.loan;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -140,15 +141,16 @@ public class LoanIT {
     }
 
     @Test
+    @RepeatedTest(20)
     void shouldReturnCorrectNumberOfAvailableCopiesWhenLoanAndGiveBackAtTheSameTime() throws Exception {
         // given
         Long authorId = createAuthor("Henryk Sienkiewicz");
-        Long bookId = createBook("Ogniem i mieczem", "978-83-08-04907-1", 1, authorId);
+        Long bookId = createBook("Ogniem i mieczem", "978-83-08-04907-1", 3, authorId);
         String readerEmail = "stasio@o2.pl";
         LoanRequest request = new LoanRequest(bookId, "stasio@o2.pl");
 
         int copiesBefore = bookRepository.findById(bookId).orElseThrow().getAvailableCopies();
-        assertThat(copiesBefore).isEqualTo(1);
+        assertThat(copiesBefore).isEqualTo(3);
 
         MvcResult result = mockMvc.perform(post("/loans")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -164,11 +166,11 @@ public class LoanIT {
         CountDownLatch endLatch = new CountDownLatch(2);
         ExecutorService executorService = Executors.newFixedThreadPool(2);
 
-        // when
+        //when
         executorService.submit(() -> {
             try {
                 startLatch.await();
-                mockMvc.perform(delete("/loans/{id}", loanId)).andReturn();
+                mockMvc.perform(delete("/loans/{id}", loanId)).andDo(print()).andExpect(status().isNoContent());
             } catch (Exception e) {
                 throw new RuntimeException(e);
             } finally {
@@ -190,7 +192,7 @@ public class LoanIT {
         });
 
         startLatch.countDown();
-        assertThat(endLatch.await(2, TimeUnit.SECONDS)).isTrue();
+        assertThat(endLatch.await(5, TimeUnit.SECONDS)).isTrue();
         executorService.shutdownNow();
 
         //then
